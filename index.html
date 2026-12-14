@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Free amortization schedule calculator. Calculate monthly mortgage or loan payments and generate a printable amortization schedule exportable as PDF or Excel." />
+  <meta name="theme-color" content="#0f1d2e" />
+  <title>Amortization Schedule Calculator — Free Printable Loan Schedule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+
+  <!-- ───── HEADER ───── -->
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <a class="brand" href="/" aria-label="Amortization Schedule home">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="mark-cap"></span>
+          <span class="mark-pct">%</span>
+        </span>
+        <span class="brand-word">
+          <span class="brand-title">Amortization Schedule</span>
+          <span class="brand-sub">Free printable loan calculator</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Rate tools">
+        <a href="#calculator">Calculator</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#about">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="calculator">
+
+    <!-- ───── HERO ───── -->
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Mortgage &amp; loan amortization</p>
+        <h1 class="display">
+          See every payment, <em>interest first, then principal.</em>
+        </h1>
+        <p class="lede">
+          Enter the loan amount, term, and rate. The calculator builds a
+          month-by-month amortization schedule — print it, export to PDF, or
+          download as Excel.
+        </p>
+      </div>
+    </section>
+
+    <!-- ───── CALCULATOR ───── -->
+    <section class="calc" aria-labelledby="calc-heading">
+      <div class="wrap calc-grid">
+
+        <!-- input panel -->
+        <form class="panel panel-input" id="amortForm" novalidate>
+          <h2 id="calc-heading" class="panel-title">Loan details</h2>
+
+          <div class="field">
+            <label for="loanAmount">Loan amount</label>
+            <div class="input-prefix">
+              <span class="prefix">$</span>
+              <input
+                id="loanAmount" name="loanAmount" type="number"
+                min="0" step="100" value="100000" inputmode="decimal"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="loanTerm">Loan term</label>
+            <div class="input-suffix">
+              <input
+                id="loanTerm" name="loanTerm" type="number"
+                min="1" max="50" step="1" value="10" inputmode="numeric"
+                required
+              />
+              <span class="suffix">years</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="interestRate">Interest rate</label>
+            <div class="input-suffix">
+              <input
+                id="interestRate" name="interestRate" type="number"
+                min="0" max="50" step="0.01" value="7.85" inputmode="decimal"
+                required
+              />
+              <span class="suffix">% APR</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="startDate">First payment date <span class="optional">optional</span></label>
+            <div class="select-wrap">
+              <select id="startMonth" aria-label="First payment month">
+                <!-- populated in JS -->
+              </select>
+              <select id="startYear" aria-label="First payment year">
+                <!-- populated in JS -->
+              </select>
+            </div>
+          </div>
+
+          <div class="field field-radios">
+            <span class="label-like">Schedule view</span>
+            <div class="radio-row" role="radiogroup" aria-label="Schedule view">
+              <label class="radio">
+                <input type="radio" name="view" value="month" checked />
+                <span>By month</span>
+              </label>
+              <label class="radio">
+                <input type="radio" name="view" value="year" />
+                <span>By year</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- optional customer-info capture — off by default for anonymous use -->
+          <div class="customer-block">
+            <label class="check">
+              <input type="checkbox" id="custEnable" />
+              <span>Add customer info (optional)</span>
+            </label>
+            <p class="customer-hint">
+              Fill in the borrower's contact details. They'll be saved in the
+              <strong>JSON export</strong> alongside the schedule, then
+              <strong>cleared from this form</strong> — they never leave your computer
+              unless you download or print the result.
+            </p>
+
+            <fieldset id="custFields" class="cust-fields" disabled aria-disabled="true">
+              <div class="cust-row">
+                <label>
+                  <span>Full name</span>
+                  <input id="custName" type="text" autocomplete="off"
+                         placeholder="e.g. John Smith" />
+                </label>
+                <label>
+                  <span>Phone</span>
+                  <input id="custPhone" type="tel" autocomplete="off"
+                         placeholder="555-123-4567" />
+                </label>
+              </div>
+              <label>
+                <span>Address</span>
+                <input id="custAddress" type="text" autocomplete="off"
+                       placeholder="Street, City, State ZIP" />
+              </label>
+            </fieldset>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Calculate</button>
+            <button type="reset"  class="btn btn-ghost">Reset</button>
+          </div>
+        </form>
+
+        <!-- summary panel -->
+        <aside class="panel panel-summary" aria-label="Loan summary">
+          <h2 class="panel-title">Loan summary</h2>
+          <dl class="summary">
+            <div><dt>Loan amount</dt>          <dd id="s-amount">$0.00</dd></div>
+            <div><dt>Monthly payment</dt>      <dd id="s-payment">$0.00</dd></div>
+            <div><dt>Total payments</dt>       <dd id="s-count">0</dd></div>
+            <div><dt>Start date</dt>           <dd id="s-start">—</dd></div>
+            <div><dt>Payoff date</dt>          <dd id="s-payoff">—</dd></div>
+            <div class="accent"><dt>Total interest</dt> <dd id="s-interest">$0.00</dd></div>
+            <div class="accent"><dt>Total paid</dt>      <dd id="s-total">$0.00</dd></div>
+          </dl>
+
+          <div class="export-row" id="exportBtns">
+            <button type="button" class="btn btn-export" data-export="pdf" disabled>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 1h7l3 3v11H3V1zm6.5.5V5h2.5L9.5 1.5zM4 7v1h8V7H4zm0 2v1h8V9H4zm0 2v1h5v-1H4z"/></svg>
+              Print / PDF
+            </button>
+            <button type="button" class="btn btn-export" data-export="xlsx" disabled>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M2 2h12v12H2V2zm1.5 1.5V8H7V3.5H3.5zM8 3.5V8h4.5V3.5H8zM3.5 9V12.5H7V9H3.5zM8 9v3.5h4.5V9H8z"/></svg>
+              Excel
+            </button>
+            <button type="button" class="btn btn-export" data-export="csv" disabled>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 2h10v2H3V2zm0 3h10v2H3V5zm0 3h10v2H3V8zm0 3h10v2H3v-2z"/></svg>
+              CSV
+            </button>
+            <button type="button" class="btn btn-export btn-export-featured" data-export="json" disabled title="Save full data + schedule as JSON — for your local audit tool">
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M4 1h6l2 2v10H4V1zm5.5.5V4h2L9.5 1.5zM5.5 6v.5h.7c.2 0 .3.1.3.3 0 .2-.1.3-.3.3h-.7v.8h.7c.2 0 .3.1.3.3 0 .2-.1.3-.3.3h-.7v.7h-.7V6h.7zm2.6 0v3.2h.7V6h-.7zm1.6 0v.5h.7v2.7h.7V6.5h.7V6h-2.1z"/></svg>
+              Save data (.json)
+            </button>
+          </div>
+          <p class="export-hint" id="exportHint">
+            The <strong>JSON</strong> file holds the full schedule and any
+            customer info you filled in. Drop it into your local audit tool to
+            start tracking payments.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ───── SCHEDULE ───── -->
+    <section class="schedule" id="schedule" aria-labelledby="schedule-heading">
+      <div class="wrap">
+        <div class="schedule-head">
+          <h2 id="schedule-heading" class="panel-title">Amortization schedule</h2>
+          <p class="schedule-sub" id="scheduleSub">Showing monthly payments — fill the calculator above to generate your schedule.</p>
+        </div>
+
+        <div class="table-wrap" id="tableWrap" aria-live="polite">
+          <table class="schedule-table" id="scheduleTable">
+            <thead>
+              <tr>
+                <th scope="col" data-key="date">Date</th>
+                <th scope="col" data-key="num"  class="num">Payment #</th>
+                <th scope="col" data-key="interest" class="num">Interest</th>
+                <th scope="col" data-key="principal" class="num">Principal</th>
+                <th scope="col" data-key="payment" class="num">Payment</th>
+                <th scope="col" data-key="balance" class="num">Balance</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody">
+              <tr class="placeholder">
+                <td colspan="6">Enter your loan details and press <strong>Calculate</strong>.</td>
+              </tr>
+            </tbody>
+            <tfoot id="scheduleFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───── EXPLAINER ───── -->
+    <section class="explainer" id="about" aria-labelledby="about-heading">
+      <div class="wrap two-col">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h2 id="about-heading" class="section-title">
+            An amortization schedule maps every dollar of every payment to either interest or principal.
+          </h2>
+        </div>
+        <div class="prose">
+          <p>
+            With a fixed monthly payment, part of each payment covers the interest
+            accrued on the remaining balance, and the rest reduces the principal.
+            Early in the term, interest dominates — almost the entire first
+            payment may go to interest. As the balance shrinks, the interest
+            share falls and the principal share grows, until the final payment
+            zeroes out the balance.
+          </p>
+          <p>
+            Use the schedule to see exactly when the crossover happens, how
+            much total interest you'll pay over the life of the loan, and how
+            a different term or rate would change the picture.
+          </p>
+          <p class="formula">
+            <code>M = P · [ r(1+r)<sup>n</sup> ] / [ (1+r)<sup>n</sup> − 1 ]</code>
+            <span class="formula-legend">
+              <span><b>P</b> principal</span>
+              <span><b>r</b> monthly rate</span>
+              <span><b>n</b> number of payments</span>
+            </span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───── FAQ ───── -->
+    <section class="faq" id="faq" aria-labelledby="faq-heading">
+      <div class="wrap">
+        <p class="eyebrow">Frequently asked</p>
+        <h2 id="faq-heading" class="section-title">Common questions</h2>
+
+        <div class="faq-list">
+          <details>
+            <summary>What is an amortization schedule?</summary>
+            <p>
+              It's a table that breaks down each fixed payment into its
+              interest and principal portions, and tracks the remaining
+              balance after every payment. For a 30-year mortgage the
+              table has 360 rows.
+            </p>
+          </details>
+          <details>
+            <summary>Can this work for a zero-interest loan?</summary>
+            <p>
+              Yes. Set the interest rate to <code>0</code>. The monthly
+              payment becomes principal ÷ number of months, and every row
+              shows identical principal, zero interest, and a linearly
+              decreasing balance.
+            </p>
+          </details>
+          <details>
+            <summary>How do I export to Excel or PDF?</summary>
+            <p>
+              After calculating, the <strong>Excel</strong> button downloads
+              a <code>.xlsx</code> file, <strong>CSV</strong> downloads a
+              plain comma-separated file, and <strong>Print / PDF</strong>
+              opens the browser's print dialog where you can save as PDF or
+              send to a printer. The print view is a clean, printer-friendly
+              schedule.
+            </p>
+          </details>
+          <details>
+            <summary>Does this handle adjustable-rate or biweekly loans?</summary>
+            <p>
+              No — this calculator is for <em>fixed-rate</em> loans with a
+              level monthly payment. Variable rates, balloon payments, and
+              biweekly schedules follow different math and aren't supported
+              in this version.
+            </p>
+          </details>
+          <details>
+            <summary>Is my loan information saved or shared?</summary>
+            <p>
+              Nothing you enter is sent anywhere. All the math runs in your
+              browser. There are no accounts, no logins, no analytics tied
+              to your loan data.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───── FOOTER ───── -->
+  <footer class="site-foot">
+    <div class="wrap foot-row">
+      <span>© <span id="year"></span> Amortization Schedule — built for clarity, runs in your browser.</span>
+      <span class="foot-links">
+        <a href="#calculator">Calculator</a>
+        <a href="#schedule">Schedule</a>
+        <a href="#faq">FAQ</a>
+      </span>
+      <span class="foot-company">A project of <strong>HMAIDAN INVESTMENTS LLC</strong></span>
+    </div>
+    <div class="wrap foot-signature">
+      Site by <a href="https://sites.etouchcomputers.com" target="_blank" rel="noopener">Etouch Sites</a>
+      <span class="sig-url">— sites.etouchcomputers.com</span>
+    </div>
+  </footer>
+
+  <!-- ───── DISCLAIMER ───── -->
+  <aside class="disclaimer" role="note" aria-label="Disclaimer">
+    <div class="wrap">
+      <p>
+        <strong>Note:</strong>
+        The Amortization Schedule project is a <em>free online project</em>
+        intended for educational and informational purposes only.
+        While we strive for accuracy, it <em>can make mistakes</em>.
+        Always verify your loan terms, payment amounts, and interest
+        figures with your lender before making financial decisions.
+      </p>
+    </div>
+  </aside>
+
+  <script src="/assets/js/app.js" defer></script>
+</body>
+</html>
